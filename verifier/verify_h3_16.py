@@ -1223,28 +1223,33 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
         raise RuntimeError("Transversality n^T f(B0) != 0 not certified")
 
     n_tubes = len(all_tubes)
-    first_disjoint = 0
-    while first_disjoint < n_tubes and not iv_disjoint_2d(all_tubes[first_disjoint], B0):
-        ft = ode.eval_rhs_iv(all_tubes[first_disjoint][0], all_tubes[first_disjoint][1])
+    # Maximal monotonic-departure prefix [0, m_dep): g'(t) = n^T f(x(t)) has strict sign trans_sign,
+    # hence g(t) = n^T (x(t) - p0) != 0 on (0, t_dep] so the orbit cannot return to B0 there.
+    m_dep = 0
+    while m_dep < n_tubes:
+        ft = ode.eval_rhs_iv(all_tubes[m_dep][0], all_tubes[m_dep][1])
         tr = pn_iv[0] * ft[0] + pn_iv[1] * ft[1]
         ok_sign = bool(tr.a > 0) if trans_sign > 0 else bool(tr.b < 0)
         if not ok_sign:
-            raise RuntimeError("Minimal-period monotonic departure check failed")
-        first_disjoint += 1
+            break
+        m_dep += 1
 
-    last_disjoint = n_tubes - 1
-    while last_disjoint >= first_disjoint and not iv_disjoint_2d(all_tubes[last_disjoint], B0):
-        ft = ode.eval_rhs_iv(all_tubes[last_disjoint][0], all_tubes[last_disjoint][1])
+    # Maximal monotonic-arrival suffix (m_arr, n_tubes - 1]: g'(t) has strict sign trans_sign,
+    # hence g(t) != 0 on [t_arr, T) so the orbit cannot hit B0 before T there.
+    m_arr = n_tubes - 1
+    while m_arr >= m_dep:
+        ft = ode.eval_rhs_iv(all_tubes[m_arr][0], all_tubes[m_arr][1])
         tr = pn_iv[0] * ft[0] + pn_iv[1] * ft[1]
         ok_sign = bool(tr.a > 0) if trans_sign > 0 else bool(tr.b < 0)
         if not ok_sign:
-            raise RuntimeError("Minimal-period monotonic arrival check failed")
-        last_disjoint -= 1
+            break
+        m_arr -= 1
 
-    if first_disjoint > last_disjoint:
-        raise RuntimeError("Minimal-period check failed: trajectory never left B0")
+    if m_dep == 0 or m_arr == n_tubes - 1 or m_dep > m_arr:
+        raise RuntimeError("Minimal-period check failed: insufficient monotonic departure/arrival window")
 
-    for idx_t in range(first_disjoint, last_disjoint + 1):
+    # On the interior [m_dep, m_arr], every tube box must be strictly disjoint from B0.
+    for idx_t in range(m_dep, m_arr + 1):
         if not iv_disjoint_2d(all_tubes[idx_t], B0):
             raise RuntimeError(
                 f"Minimal-period check failed: interior tube box {idx_t}/{n_tubes} intersects B0"
