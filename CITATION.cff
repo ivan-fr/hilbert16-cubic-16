@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this witness, verifier, or Lean 4 formalization, please cite it as below."
+title: "An Explicit Planar Cubic Polynomial Vector Field with 16 Certified Limit Cycles (H(3) >= 16)"
+version: "1.0.0"
+date-released: "2026-12-06"
+license: "MIT"
+repository-code: "https://github.com/ivan-fr/hilbert16-cubic-16"
+authors:
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+keywords:
+  - "Hilbert's 16th problem"
+  - "Planar cubic systems"
+  - "Limit cycles"
+  - "Interval arithmetic"
+  - "Krawczyk operator"
+  - "Lean 4"
