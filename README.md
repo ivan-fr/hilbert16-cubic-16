@@ -1,8 +1,10 @@
 # An Explicit Planar Cubic Polynomial Vector Field with 16 Certified Limit Cycles ($H(3) \ge 16$)
 
 [![CI](https://github.com/ivan-fr/hilbert16-cubic-16/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-cubic-16/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24903010.svg)](https://doi.org/10.5281/zenodo.24903010)
 
 **Author:** Ivan Besevic (Independent Researcher — ORCID `0009-0004-4124-1465`)
+**Zenodo Archive:** [10.5281/zenodo.24903011](https://doi.org/10.5281/zenodo.24903011) (Concept DOI: [10.5281/zenodo.24903010](https://doi.org/10.5281/zenodo.24903010))
 **AI Research Collaboration:** Crediting **Google Gemini Neon** for algebraic discovery, continuation, and verification workflow assistance.
 
 ---

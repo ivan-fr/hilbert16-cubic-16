@@ -1057,11 +1057,19 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
     M_iv = iv.mpf(M)
     h_seg_iv = T0_iv / M_iv
 
-    # Step 1: Fast preconditioner R = DF(u0)^{-1} (~5ms in float64; mpmath.mp if ||R|| > 1e6)
+    # Step 1: Fast preconditioner R = DF(u0)^{-1} (~5ms in float64; mpmath.mp if ||R|| > 1e4)
     R_num, R_norm = build_preconditioner(ode, nodes_str, T_str, pn_str, M, use_mp=False)
-    if R_norm > 1e6:
-        pre_ord = 32 if dps >= 65 else (24 if dps >= 50 else 16)
-        pre_step = 0.08 if pre_ord >= 24 else 0.025
+    if R_norm > 1e4:
+        T_approx_f = float(T0_iv.mid)
+        if dps >= 90 or R_norm > 1e26:
+            pre_ord = 44
+            pre_step = min(0.05, T_approx_f / (M * 12.0))
+        elif dps >= 65:
+            pre_ord = 34
+            pre_step = min(0.06, T_approx_f / (M * 10.0))
+        else:
+            pre_ord = 24
+            pre_step = min(0.03, T_approx_f / (M * 10.0))
         R_num, R_norm = build_preconditioner(
             ode, nodes_str, T_str, pn_str, M, use_mp=True, order=pre_ord, max_step=pre_step
         )
@@ -1069,10 +1077,17 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
 
     # Step 2 + Step 3: Rigorous F(u0) and DF(B) + Krawczyk-Banach (with 1-tier tighter tolerance
     # fallback if a cycle with very small |rho - 1| needs finer remainder control).
-    if R_norm > 1e13:
+    T_approx_f = float(T0_iv.mid)
+    if R_norm > 1e26:
+        step_cap = min(0.20, T_approx_f / (M * 6.0))
+        tiers = [
+            (44, min(1e-40, 1e-48 / R_norm), 36, min(1e-20, 1e-12 / R_norm)),
+            (48, min(1e-45, 1e-52 / R_norm), 40, min(1e-25, 1e-14 / R_norm)),
+        ]
+    elif R_norm > 1e13:
         pt_ord_hi = 36 if R_norm > 1e20 else 30
         box_ord_hi = 28 if R_norm > 1e20 else 24
-        step_cap = 0.25
+        step_cap = min(0.25, T_approx_f / (M * 6.0))
         tiers = [
             (pt_ord_hi, min(1e-16, 1e-42 / R_norm), box_ord_hi, min(1e-8, 1e-11 / R_norm)),
             (pt_ord_hi + 2, min(1e-18, 1e-46 / R_norm), box_ord_hi + 2, min(1e-10, 1e-13 / R_norm)),
@@ -1084,12 +1099,12 @@ def verify_single_cycle(sys_dict, cyc_dict, dps=36):
             (20, 1e-25, 18, 1e-18),
         ]
     else:
-        step_cap = 0.085
-        base_pt_ord = 16 if R_norm > 5e9 else (14 if (R_norm > 1e7 or ode.max_px >= 5) else 12)
-        base_box_ord = 14 if (R_norm > 5e9 or ode.max_px >= 5) else (12 if R_norm > 1e7 else 10)
+        step_cap = 0.05 if R_norm > 1e5 else 0.085
+        base_pt_ord = 18 if R_norm > 1e5 else (14 if ode.max_px >= 5 else 12)
+        base_box_ord = 16 if R_norm > 1e5 else (14 if ode.max_px >= 5 else 10)
         tiers = [
-            (base_pt_ord, min(1e-16, 3e-16 / max(R_norm, 1.0)), base_box_ord, min(1e-8, 3e-5 / max(R_norm, 1.0))),
-            (base_pt_ord + 2, min(1e-18, 1e-17 / max(R_norm, 1.0)), base_box_ord + 2, min(1e-10, 2e-6 / max(R_norm, 1.0))),
+            (base_pt_ord, min(1e-18, 1e-18 / max(R_norm, 1.0)), base_box_ord, min(1e-10, 1e-8 / max(R_norm, 1.0))),
+            (base_pt_ord + 4, min(1e-22, 1e-21 / max(R_norm, 1.0)), base_box_ord + 4, min(1e-13, 1e-10 / max(R_norm, 1.0))),
         ]
 
     certified_data = None

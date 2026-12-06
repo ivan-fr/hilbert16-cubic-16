@@ -164,8 +164,8 @@ theorem cubic16_hasDerivAt (x y : ℝ) :
         (h1.const_mul (p10 + p11 * y + p12 * y ^ 2))).add
         (h2.const_mul (p20 + p21 * y))).add (h3.const_mul p30)
     have hval : 0 + (p10 + p11 * y + p12 * y ^ 2) * 1 +
-        (p20 + p21 * y) * (↑2 * x ^ (2 - 1)) + p30 * (↑3 * x ^ (3 - 1)) = Px x y := by
-      unfold Px; norm_num; ring
+        (p20 + p21 * y) * (↑(2 : ℕ) * x ^ (2 - 1)) + p30 * (↑(3 : ℕ) * x ^ (3 - 1)) = Px x y := by
+      unfold Px; push_cast; norm_num; ring
     rw [hval] at hd
     exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
       unfold P; simp only [Pi.add_apply, id_eq]; ring)
@@ -173,8 +173,8 @@ theorem cubic16_hasDerivAt (x y : ℝ) :
         (k1.const_mul (p01 + p11 * x + p21 * x ^ 2))).add
         (k2.const_mul (p02 + p12 * x))).add (k3.const_mul p03)
     have hval : 0 + (p01 + p11 * x + p21 * x ^ 2) * 1 +
-        (p02 + p12 * x) * (↑2 * y ^ (2 - 1)) + p03 * (↑3 * y ^ (3 - 1)) = Py x y := by
-      unfold Py; norm_num; ring
+        (p02 + p12 * x) * (↑(2 : ℕ) * y ^ (2 - 1)) + p03 * (↑(3 : ℕ) * y ^ (3 - 1)) = Py x y := by
+      unfold Py; push_cast; norm_num; ring
     rw [hval] at hd
     exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
       unfold P; simp only [Pi.add_apply, id_eq]; ring)
@@ -182,8 +182,8 @@ theorem cubic16_hasDerivAt (x y : ℝ) :
         (h1.const_mul (q10 + q11 * y + q12 * y ^ 2))).add
         (h2.const_mul (q20 + q21 * y))).add (h3.const_mul q30)
     have hval : 0 + (q10 + q11 * y + q12 * y ^ 2) * 1 +
-        (q20 + q21 * y) * (↑2 * x ^ (2 - 1)) + q30 * (↑3 * x ^ (3 - 1)) = Qx x y := by
-      unfold Qx; norm_num; ring
+        (q20 + q21 * y) * (↑(2 : ℕ) * x ^ (2 - 1)) + q30 * (↑(3 : ℕ) * x ^ (3 - 1)) = Qx x y := by
+      unfold Qx; push_cast; norm_num; ring
     rw [hval] at hd
     exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
       unfold Q; simp only [Pi.add_apply, id_eq]; ring)
@@ -191,8 +191,8 @@ theorem cubic16_hasDerivAt (x y : ℝ) :
         (k1.const_mul (q01 + q11 * x + q21 * x ^ 2))).add
         (k2.const_mul (q02 + q12 * x))).add (k3.const_mul q03)
     have hval : 0 + (q01 + q11 * x + q21 * x ^ 2) * 1 +
-        (q02 + q12 * x) * (↑2 * y ^ (2 - 1)) + q03 * (↑3 * y ^ (3 - 1)) = Qy x y := by
-      unfold Qy; norm_num; ring
+        (q02 + q12 * x) * (↑(2 : ℕ) * y ^ (2 - 1)) + q03 * (↑(3 : ℕ) * y ^ (3 - 1)) = Qy x y := by
+      unfold Qy; push_cast; norm_num; ring
     rw [hval] at hd
     exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => by
       unfold Q; simp only [Pi.add_apply, id_eq]; ring)
