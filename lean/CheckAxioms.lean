@@ -5,4 +5,4 @@ import Hilbert16Cubic16
 #print axioms Hilbert16Cubic16.cubic16_hasDerivAt
 #print axioms Hilbert16Cubic16.cubic16_focus_plus_attracting
 #print axioms Hilbert16Cubic16.cubic16_focus_minus_repelling
-#print axioms Hilbert16Cubic16.krawczyk_banach_existence_uniqueness_nonsingularity
+#print axioms Hilbert16Cubic16.krawczyk_exists_unique_regular_zero

@@ -71,7 +71,7 @@ Verification is split cleanly into two independent, reproducible layers:
    - Proves exact equilibria $P(\pm 1, 0) = Q(\pm 1, 0) = 0$ (`cubic16_equilibria`),
    - Proves exact analytic partial derivatives `HasDerivAt` (`cubic16_hasDerivAt`),
    - Proves $(+1, 0)$ is strictly attracting (`cubic16_focus_plus_attracting`) and $(-1, 0)$ is strictly repelling (`cubic16_focus_minus_repelling`),
-   - Proves the general-dimension Krawczyk–Banach existence, uniqueness, and nonsingularity theorem (`krawczyk_banach_existence_uniqueness_nonsingularity`).
+   - Proves the general-dimension Krawczyk–Banach existence, uniqueness, and nonsingularity theorem (`krawczyk_exists_unique_regular_zero`).
    - *Note*: Lean does **not** execute the ODE interval integrator; the 16 concrete periodic orbits are certified by the standalone `mpmath.iv` verifier below.
 
 2. **Standalone Read-Only Pure-Python `mpmath.iv` Interval Verifier (`verifier/verify_h3_16.py`)**:
