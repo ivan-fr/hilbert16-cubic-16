@@ -25,6 +25,7 @@ Dependencies: Python 3 standard library + mpmath only.
 
 import argparse
 import concurrent.futures
+import glob
 import json
 import math
 import os
@@ -1373,6 +1374,18 @@ def main():
         default=None,
         help="Optional filter: verify only the cycle with this exact label (e.g., R1, L1, Outer3).",
     )
+    parser.add_argument(
+        "--export-tubes",
+        type=str,
+        default=None,
+        help="Optional output JSON path to export verified outward-rounded tube boxes for pairwise disjointness checks.",
+    )
+    parser.add_argument(
+        "--check-disjoint",
+        type=str,
+        default=None,
+        help="Directory of exported tube JSON files: verify all expected cycles are present and strictly pairwise disjoint.",
+    )
     args = parser.parse_args()
 
     with open(args.json_path, "r", encoding="ascii") as f:
@@ -1384,6 +1397,35 @@ def main():
         if not systems:
             print(f"ERROR: No system with id '{args.system}' found in {args.json_path}")
             sys.exit(1)
+
+    if args.check_disjoint is not None:
+        assert len(systems) == 1, "--check-disjoint expects a single target system"
+        s = systems[0]
+        expected_labels = [c["label"] for c in s["cycles"]]
+        json_files = sorted(glob.glob(os.path.join(args.check_disjoint, "**", "*.json"), recursive=True))
+        loaded = []
+        for jf in json_files:
+            with open(jf, "r", encoding="ascii") as fh:
+                rec = json.load(fh)
+            if rec.get("system_id") == s["id"]:
+                loaded.append(rec["result"])
+        loaded_labels = sorted(r["label"] for r in loaded)
+        if loaded_labels != sorted(expected_labels):
+            print(f"ERROR: label mismatch. Expected {sorted(expected_labels)}, got {loaded_labels}")
+            sys.exit(1)
+        loaded.sort(key=lambda r: r["index"])
+        verify_pairwise_disjointness(loaded)
+        n_pairs = len(loaded) * (len(loaded) - 1) // 2
+        max_q = max(r["contraction"] for r in loaded)
+        max_r = max(r["radius"] for r in loaded)
+        print("=" * 78)
+        print(f"GLOBAL PAIRWISE DISJOINTNESS CHECK: {s['name']} ({s['id']})")
+        print(f"  Verified distinct cycles : {len(loaded)} / {len(expected_labels)}")
+        print(f"  Strictly disjoint pairs  : {n_pairs} / {n_pairs} (100%)")
+        print(f"  Global max Krawczyk q    : {max_q:.3e} (< 1)")
+        print(f"  Global max box radius r  : {max_r:.3e}")
+        print("=" * 78)
+        return
 
     t_all = time.perf_counter()
     print("=" * 78)
@@ -1429,6 +1471,12 @@ def main():
 
         if len(results) > 1:
             verify_pairwise_disjointness(results)
+
+        if args.export_tubes is not None:
+            assert len(results) == 1, "--export-tubes requires --cycle to select a single cycle"
+            with open(args.export_tubes, "w", encoding="ascii") as ef:
+                json.dump({"system_id": sid, "result": results[0]}, ef, ensure_ascii=True)
+            print(f"  Exported certified tubes to {args.export_tubes} ({results[0]['n_tubes']} boxes)")
 
         sys_time = sum(r["elapsed"] for r in results)
         max_q = max(r["contraction"] for r in results)

@@ -110,12 +110,12 @@ $Q$ & $y^3$ & $+5503417638047516\cdot 2^{-53} + 6472382815419656\cdot 2^{-109} +
 
 \begin{table}[ht]
 \centering
-\caption{All 16 certified strictly hyperbolic limit cycles crossing $y = 0$ in configuration $3 \supset (7 \cup 6)$. Every cycle satisfies Krawczyk contraction $q < 10^{-3}$, strict hyperbolicity $1 \notin [\rho_{\mathrm{lo}}, \rho_{\mathrm{hi}}]$, unit winding around its enclosed foci, and strict pairwise disjointness (minimum pairwise orbit separation $1.615 \times 10^{-4}$ between \texttt{L1} and \texttt{L2}).}
+\caption{All 16 certified strictly hyperbolic limit cycles crossing $y = 0$ in configuration $3 \supset (7 \cup 6)$. Every cycle is independently certified in \texttt{verifier/verify\_h3\_16.py} with Krawczyk contraction $q < 1$, strict hyperbolicity $1 \notin [\rho_{\mathrm{lo}}, \rho_{\mathrm{hi}}]$, minimal period, and strict pairwise disjointness across all $\binom{16}{2} = 120$ pairs.}
 \label{tab:cycles}
-\small
+\footnotesize
 \begin{tabular}{@{}llrrrlc@{}}
 \toprule
-Cycle & Region & $x_0$ ($y_0 = 0$) & Period $T$ & $\rho - 1$ & Stab. & Winding $((+1,0), (-1,0))$ \\
+Cycle & Region & $x_0$ ($y_0 = 0$) & Period $T$ & $\rho - 1$ & Stab. & Winding $((+1,0),(-1,0))$ \\
 \midrule
 \texttt{R1} & Focus $(+1, 0)$ & $+1.0002498846$ & $6.2831884$ & $+3.657 \times 10^{-33}$ & U & $(+1, 0)$ \\
 \texttt{R2} & Focus $(+1, 0)$ & $+1.0004895511$ & $6.2831971$ & $-1.039 \times 10^{-32}$ & S & $(+1, 0)$ \\
@@ -141,10 +141,10 @@ Cycle & Region & $x_0$ ($y_0 = 0$) & Period $T$ & $\rho - 1$ & Stab. & Winding $
 
 \section{Verification Architecture and Honest Scope}
 
-To maximize auditability and keep all claims strictly transparent, verification is split into two independent artifacts in \texttt{https://github.com/ivan-fr/hilbert16-cubic-16}:
+To maximize auditability and keep all claims strictly transparent, verification is split into two independent artifacts archived at \nolinkurl{https://github.com/ivan-fr/hilbert16-cubic-16} and Zenodo (Concept DOI \nolinkurl{10.5281/zenodo.24903010}):
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \textbf{Pure-kernel Lean~4.36.0 (\texttt{lean/}):} proves exact degree~$3$ (\texttt{cubic16\_exact\_degree\_3}), exact equilibria at $(\pm 1, 0)$ (\texttt{cubic16\_equilibria}), exact analytic partial derivatives (\texttt{cubic16\_hasDerivAt}), strict attracting/repelling linearizations at $(\pm 1, 0)$ (\texttt{cubic16\_focus\_plus\_attracting}, \texttt{cubic16\_focus\_minus\_repelling}), and the general-dimension Krawczyk--Banach contraction and uniqueness theorem (\texttt{krawczyk\_exists\_unique\_regular\_zero}). All six master theorems depend strictly on standard axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}.
-  \item \textbf{Standalone pure-Python \texttt{mpmath.iv} verifier (\texttt{verifier/verify\_h3\_16.py}):} reads only the exact rational coefficients and starting seeds from \texttt{verifier/witness.json} and independently certifies each of the 16 periodic orbits via outward-rounded high-precision (40--92 decimal digits) Taylor--Lohner QR multi-shooting, Krawczyk contraction, Liouville Floquet hyperbolicity, minimal-period tube separation, and pairwise disjointness across all $\binom{16}{2} = 120$ orbit pairs.
+  \item \textbf{Pure-kernel Lean~4.36.0 (\texttt{lean/}):} proves exact degree~$3$ (\nolinkurl{cubic16_exact_degree_3}), exact equilibria at $(\pm 1, 0)$ (\nolinkurl{cubic16_equilibria}), exact analytic partial derivatives (\nolinkurl{cubic16_hasDerivAt}), strict attracting/repelling linearizations at $(\pm 1, 0)$ (\nolinkurl{cubic16_focus_plus_attracting}, \nolinkurl{cubic16_focus_minus_repelling}), and the general-dimension Krawczyk--Banach contraction and uniqueness theorem (\nolinkurl{krawczyk_exists_unique_regular_zero}). All six master theorems depend strictly on standard axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}.
+  \item \textbf{Standalone pure-Python \texttt{mpmath.iv} verifier (\texttt{verifier/verify\_h3\_16.py}):} reads only the exact rational coefficients and starting seeds from \texttt{verifier/witness.json} and independently certifies each of the 16 periodic orbits via outward-rounded high-precision (48--104 decimal digits) Taylor--Lohner QR multi-shooting, Krawczyk contraction, Liouville Floquet hyperbolicity, minimal-period tube separation, and pairwise disjointness across all $\binom{16}{2} = 120$ orbit pairs.
 \end{enumerate}
 
 \section*{Acknowledgments}

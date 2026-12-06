@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this witness, verifier, or Lean 4 formalization, please cite it as below."
 title: "An Explicit Planar Cubic Polynomial Vector Field with 16 Certified Limit Cycles (H(3) >= 16)"
-version: "1.0.0"
+version: "1.0.2"
 date-released: "2026-12-06"
 license: "MIT"
 doi: "10.5281/zenodo.24903010"
